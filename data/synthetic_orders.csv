@@ -1,0 +1,4 @@
+scenario,orders,avg_distance_km,picks_per_order,carrier_base_cost,carrier_cost_per_km,pick_labor_cost,packaging_cost_per_order
+baseline,1200,18.5,3.2,2400,0.42,0.85,0.62
+promo_week,1680,22.0,3.8,2520,0.45,0.91,0.66
+regional_mix_shift,1425,31.0,3.1,2600,0.51,0.88,0.64

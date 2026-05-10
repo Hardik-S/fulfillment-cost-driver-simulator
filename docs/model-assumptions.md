@@ -1,0 +1,32 @@
+# Model Assumptions
+
+Run date: 2026-05-10
+
+## Decision
+
+Use a small synthetic CSV and pure Python calculations before adding dashboards
+or notebooks. This keeps the proof point easy to inspect and avoids pretending
+that private employer data exists in the repo.
+
+## Included Drivers
+
+- Order volume.
+- Average delivery distance.
+- Picks per order.
+- Carrier base cost.
+- Carrier cost per kilometre.
+- Pick labor cost.
+- Packaging cost per order.
+
+## Rejected Approaches
+
+- Real company exports: rejected because the repo must be public-safe.
+- Random data generation only: rejected because fixed fixtures make reviews and
+  tests reproducible.
+- Spreadsheet-only model: rejected because Python tests make assumptions easier
+  to verify in CI or by a recruiter.
+
+## Limits
+
+This is not a warehouse optimizer. It is a compact variance model that explains
+directional cost drivers and gives a reviewer something deterministic to run.
