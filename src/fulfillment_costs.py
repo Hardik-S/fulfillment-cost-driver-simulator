@@ -100,10 +100,62 @@ def variance_bridge(start: Scenario, end: Scenario) -> dict[str, Decimal]:
     return bridge
 
 
+def _scenario_with(scenario: Scenario, **updates: Decimal | int) -> Scenario:
+    return Scenario(
+        name=f"{scenario.name}_sensitivity",
+        orders=int(updates.get("orders", scenario.orders)),
+        avg_distance_km=updates.get("avg_distance_km", scenario.avg_distance_km),
+        picks_per_order=updates.get("picks_per_order", scenario.picks_per_order),
+        carrier_base_cost=updates.get("carrier_base_cost", scenario.carrier_base_cost),
+        carrier_cost_per_km=updates.get("carrier_cost_per_km", scenario.carrier_cost_per_km),
+        pick_labor_cost=updates.get("pick_labor_cost", scenario.pick_labor_cost),
+        packaging_cost_per_order=updates.get("packaging_cost_per_order", scenario.packaging_cost_per_order),
+    )
+
+
+def sensitivity_table(scenario: Scenario, pct: Decimal = Decimal("0.10")) -> list[dict[str, Decimal | str]]:
+    """Rank one-factor unit-cost sensitivity using the synthetic baseline.
+
+    The table is intentionally local and deterministic: it changes one modeled
+    driver at a time while holding the others fixed, which makes the output easy
+    for a recruiter or interviewer to reproduce without private business data.
+    """
+    baseline = calculate_cost(scenario).unit_cost
+    numeric_drivers = [
+        "avg_distance_km",
+        "picks_per_order",
+        "carrier_base_cost",
+        "carrier_cost_per_km",
+        "pick_labor_cost",
+        "packaging_cost_per_order",
+    ]
+    rows: list[dict[str, Decimal | str]] = []
+    for driver in numeric_drivers:
+        current_value = getattr(scenario, driver)
+        for direction, multiplier in (("+10%", Decimal("1.00") + pct), ("-10%", Decimal("1.00") - pct)):
+            changed = _scenario_with(scenario, **{driver: current_value * multiplier})
+            changed_unit = calculate_cost(changed).unit_cost
+            rows.append(
+                {
+                    "driver": driver,
+                    "direction": direction,
+                    "unit_cost_delta": money(abs(changed_unit - baseline)),
+                }
+            )
+    return sorted(rows, key=lambda row: (-row["unit_cost_delta"], row["driver"], row["direction"]))
+
+
 def format_report(costs: Iterable[ScenarioCost]) -> str:
     lines = ["scenario,total_cost,unit_cost"]
     for cost in costs:
         lines.append(f"{cost.scenario.name},{cost.total_cost},{cost.unit_cost}")
+    return "\n".join(lines)
+
+
+def format_sensitivity(rows: Iterable[dict[str, Decimal | str]]) -> str:
+    lines = ["driver,direction,unit_cost_delta"]
+    for row in rows:
+        lines.append(f"{row['driver']},{row['direction']},{row['unit_cost_delta']}")
     return "\n".join(lines)
 
 
@@ -119,6 +171,9 @@ def main(argv: list[str]) -> int:
         print("\nvariance_bridge_from_first_to_last")
         for label, value in bridge.items():
             print(f"{label},{value}")
+    if scenarios:
+        print("\nsensitivity_from_first_scenario")
+        print(format_sensitivity(sensitivity_table(scenarios[0])))
     return 0
 
 

@@ -41,3 +41,14 @@ unit cost = total cost / order count
 The variance bridge compares the first and last scenario in the input file. It
 decomposes total cost movement into volume, distance, pick labor, packaging, and
 rate effects so a reviewer can see which driver mattered most.
+
+## Scenario Sensitivity Proof
+
+The command-line report now prints a deterministic `sensitivity_from_first_scenario`
+table after the variance bridge. It changes one driver at a time by plus or
+minus 10 percent and ranks the absolute unit-cost movement.
+
+This is deliberately a simple one-factor view, not an optimizer. It exists so a
+reviewer can see the model react to clear operating levers such as distance,
+carrier rate, pick complexity, and packaging without needing private warehouse
+data or vendor contracts.

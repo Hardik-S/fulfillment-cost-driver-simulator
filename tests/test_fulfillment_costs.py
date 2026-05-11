@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from fulfillment_costs import calculate_cost, load_scenarios, variance_bridge
+from fulfillment_costs import calculate_cost, load_scenarios, sensitivity_table, variance_bridge
 
 
 class FulfillmentCostTests(unittest.TestCase):
@@ -25,6 +25,13 @@ class FulfillmentCostTests(unittest.TestCase):
         self.assertEqual(sum(bridge.values(), Decimal("0.00")), last_total - first_total)
         self.assertIn("distance", bridge)
         self.assertIn("packaging", bridge)
+
+    def test_sensitivity_table_ranks_unit_cost_drivers(self) -> None:
+        scenario = load_scenarios(ROOT / "data" / "synthetic_orders.csv")[0]
+        rows = sensitivity_table(scenario)
+        top_rows = [row for row in rows if row["unit_cost_delta"] == Decimal("0.78")]
+        self.assertEqual({row["driver"] for row in top_rows}, {"avg_distance_km", "carrier_cost_per_km"})
+        self.assertEqual({row["direction"] for row in rows}, {"+10%", "-10%"})
 
 
 if __name__ == "__main__":
