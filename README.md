@@ -47,6 +47,11 @@ That section compares total cost movement to the sum of modeled driver effects
 and reports any rounding gap, making the proof auditable from the CLI output
 instead of requiring a spreadsheet reconstruction.
 
+The latest proof pass adds `cost_mix_from_first_scenario`. It ranks the modeled
+components by baseline cost share before the sensitivity table, so a reviewer
+can compare which drivers matter structurally against which drivers move most
+under a one-factor stress.
+
 ## Scenario Sensitivity Proof
 
 The command-line report now prints a deterministic `sensitivity_from_first_scenario`

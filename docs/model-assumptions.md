@@ -38,3 +38,11 @@ against attractive but incomplete variance storytelling: the reported
 `explained_delta` must equal the first-to-last `total_delta`, with any
 `rounding_gap` shown explicitly. If a future driver is added, the test suite
 should fail until the bridge and reconciliation output are updated together.
+
+## Cost Mix Check
+
+The CLI also prints `cost_mix_from_first_scenario`. This ranks carrier base,
+carrier distance, pick labor, and packaging as percentages of the baseline total
+cost. The intent is to make model materiality visible before sensitivity output:
+a reviewer should be able to see both what changed the most and what mattered
+most in the original cost structure.

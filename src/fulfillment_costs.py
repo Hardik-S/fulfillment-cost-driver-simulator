@@ -112,6 +112,31 @@ def reconciliation_summary(start: Scenario, end: Scenario) -> dict[str, Decimal]
     }
 
 
+def cost_mix(cost: ScenarioCost) -> dict[str, Decimal]:
+    """Return each modeled component as a percentage of total cost.
+
+    Recruiters can inspect this output before reading the sensitivity table: it
+    shows whether a driver is material in the synthetic baseline instead of
+    only showing how the model reacts when a variable changes.
+    """
+    total = cost.total_cost
+    components = {
+        "carrier_base": cost.scenario.carrier_base_cost,
+        "carrier_distance": cost.carrier_distance_cost,
+        "pick_labor": cost.pick_labor_total,
+        "packaging": cost.packaging_total,
+    }
+    rounded = {
+        label: ((value / total) * Decimal("100")).quantize(MONEY, rounding=ROUND_HALF_UP)
+        for label, value in components.items()
+    }
+    rounding_gap = Decimal("100.00") - sum(rounded.values(), Decimal("0.00"))
+    if rounding_gap:
+        largest_component = max(components, key=lambda label: (components[label], label))
+        rounded[largest_component] = money(rounded[largest_component] + rounding_gap)
+    return rounded
+
+
 def _scenario_with(scenario: Scenario, **updates: Decimal | int) -> Scenario:
     return Scenario(
         name=f"{scenario.name}_sensitivity",
@@ -171,6 +196,13 @@ def format_sensitivity(rows: Iterable[dict[str, Decimal | str]]) -> str:
     return "\n".join(lines)
 
 
+def format_cost_mix(rows: dict[str, Decimal]) -> str:
+    lines = ["component,total_cost_share_pct"]
+    for label, value in sorted(rows.items(), key=lambda row: (-row[1], row[0])):
+        lines.append(f"{label},{value}")
+    return "\n".join(lines)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print("Usage: python src/fulfillment_costs.py data/synthetic_orders.csv", file=sys.stderr)
@@ -187,6 +219,8 @@ def main(argv: list[str]) -> int:
         for label, value in reconciliation_summary(scenarios[0], scenarios[-1]).items():
             print(f"{label},{value}")
     if scenarios:
+        print("\ncost_mix_from_first_scenario")
+        print(format_cost_mix(cost_mix(costs[0])))
         print("\nsensitivity_from_first_scenario")
         print(format_sensitivity(sensitivity_table(scenarios[0])))
     return 0

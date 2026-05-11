@@ -9,6 +9,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from fulfillment_costs import (
     calculate_cost,
+    cost_mix,
+    format_cost_mix,
     load_scenarios,
     reconciliation_summary,
     sensitivity_table,
@@ -45,6 +47,19 @@ class FulfillmentCostTests(unittest.TestCase):
         self.assertEqual(summary["total_delta"], Decimal("14196.65"))
         self.assertEqual(summary["explained_delta"], Decimal("14196.65"))
         self.assertEqual(summary["rounding_gap"], Decimal("0.00"))
+
+    def test_cost_mix_identifies_material_components(self) -> None:
+        scenario = load_scenarios(ROOT / "data" / "synthetic_orders.csv")[0]
+        mix = cost_mix(calculate_cost(scenario))
+        self.assertEqual(mix["carrier_distance"], Decimal("59.26"))
+        self.assertEqual(mix["pick_labor"], Decimal("20.75"))
+        self.assertEqual(sum(mix.values(), Decimal("0.00")), Decimal("100.00"))
+
+    def test_cost_mix_report_sorts_largest_component_first(self) -> None:
+        scenario = load_scenarios(ROOT / "data" / "synthetic_orders.csv")[0]
+        report = format_cost_mix(cost_mix(calculate_cost(scenario))).splitlines()
+        self.assertEqual(report[0], "component,total_cost_share_pct")
+        self.assertEqual(report[1], "carrier_distance,59.26")
 
 
 if __name__ == "__main__":
