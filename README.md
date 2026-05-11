@@ -52,6 +52,10 @@ components by baseline cost share before the sensitivity table, so a reviewer
 can compare which drivers matter structurally against which drivers move most
 under a one-factor stress.
 
+This run adds `unit_cost_components_from_first_scenario`. It translates the same
+baseline components into per-order dollars, making the model easier to explain
+in an interview without rebuilding the spreadsheet math live.
+
 ## Scenario Sensitivity Proof
 
 The command-line report now prints a deterministic `sensitivity_from_first_scenario`

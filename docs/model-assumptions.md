@@ -46,3 +46,11 @@ carrier distance, pick labor, and packaging as percentages of the baseline total
 cost. The intent is to make model materiality visible before sensitivity output:
 a reviewer should be able to see both what changed the most and what mattered
 most in the original cost structure.
+
+## Unit Cost Component Check
+
+The CLI now prints `unit_cost_components_from_first_scenario` after the cost mix.
+This view keeps the same synthetic baseline but expresses each component as
+cost per order. It was added because percentage mix is useful for prioritization,
+while per-order dollars are easier to discuss in resume screens, interviews, and
+quick model walkthroughs.

@@ -11,9 +11,11 @@ from fulfillment_costs import (
     calculate_cost,
     cost_mix,
     format_cost_mix,
+    format_unit_components,
     load_scenarios,
     reconciliation_summary,
     sensitivity_table,
+    unit_cost_components,
     variance_bridge,
 )
 
@@ -60,6 +62,19 @@ class FulfillmentCostTests(unittest.TestCase):
         report = format_cost_mix(cost_mix(calculate_cost(scenario))).splitlines()
         self.assertEqual(report[0], "component,total_cost_share_pct")
         self.assertEqual(report[1], "carrier_distance,59.26")
+
+    def test_unit_cost_components_reconcile_to_unit_cost(self) -> None:
+        scenario = load_scenarios(ROOT / "data" / "synthetic_orders.csv")[0]
+        cost = calculate_cost(scenario)
+        components = unit_cost_components(cost)
+        self.assertEqual(components["carrier_distance_per_order"], Decimal("7.77"))
+        self.assertEqual(sum(components.values(), Decimal("0.00")), cost.unit_cost)
+
+    def test_unit_component_report_has_stable_component_order(self) -> None:
+        scenario = load_scenarios(ROOT / "data" / "synthetic_orders.csv")[0]
+        report = format_unit_components(unit_cost_components(calculate_cost(scenario))).splitlines()
+        self.assertEqual(report[0], "component,unit_cost")
+        self.assertEqual(report[1], "carrier_base_per_order,2.00")
 
 
 if __name__ == "__main__":

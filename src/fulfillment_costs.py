@@ -137,6 +137,22 @@ def cost_mix(cost: ScenarioCost) -> dict[str, Decimal]:
     return rounded
 
 
+def unit_cost_components(cost: ScenarioCost) -> dict[str, Decimal]:
+    """Break modeled cost components into per-order unit economics.
+
+    This complements the percentage mix: a reviewer can see the dollars per
+    order attached to each synthetic driver without reconstructing the model in
+    a spreadsheet.
+    """
+    orders = Decimal(cost.scenario.orders)
+    return {
+        "carrier_base_per_order": money(cost.scenario.carrier_base_cost / orders),
+        "carrier_distance_per_order": money(cost.carrier_distance_cost / orders),
+        "pick_labor_per_order": money(cost.pick_labor_total / orders),
+        "packaging_per_order": money(cost.packaging_total / orders),
+    }
+
+
 def _scenario_with(scenario: Scenario, **updates: Decimal | int) -> Scenario:
     return Scenario(
         name=f"{scenario.name}_sensitivity",
@@ -203,6 +219,13 @@ def format_cost_mix(rows: dict[str, Decimal]) -> str:
     return "\n".join(lines)
 
 
+def format_unit_components(rows: dict[str, Decimal]) -> str:
+    lines = ["component,unit_cost"]
+    for label, value in sorted(rows.items()):
+        lines.append(f"{label},{value}")
+    return "\n".join(lines)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print("Usage: python src/fulfillment_costs.py data/synthetic_orders.csv", file=sys.stderr)
@@ -221,6 +244,8 @@ def main(argv: list[str]) -> int:
     if scenarios:
         print("\ncost_mix_from_first_scenario")
         print(format_cost_mix(cost_mix(costs[0])))
+        print("\nunit_cost_components_from_first_scenario")
+        print(format_unit_components(unit_cost_components(costs[0])))
         print("\nsensitivity_from_first_scenario")
         print(format_sensitivity(sensitivity_table(scenarios[0])))
     return 0
