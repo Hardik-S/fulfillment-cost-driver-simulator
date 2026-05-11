@@ -7,7 +7,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from fulfillment_costs import calculate_cost, load_scenarios, sensitivity_table, variance_bridge
+from fulfillment_costs import (
+    calculate_cost,
+    load_scenarios,
+    reconciliation_summary,
+    sensitivity_table,
+    variance_bridge,
+)
 
 
 class FulfillmentCostTests(unittest.TestCase):
@@ -32,6 +38,13 @@ class FulfillmentCostTests(unittest.TestCase):
         top_rows = [row for row in rows if row["unit_cost_delta"] == Decimal("0.78")]
         self.assertEqual({row["driver"] for row in top_rows}, {"avg_distance_km", "carrier_cost_per_km"})
         self.assertEqual({row["direction"] for row in rows}, {"+10%", "-10%"})
+
+    def test_reconciliation_summary_explains_total_delta(self) -> None:
+        scenarios = load_scenarios(ROOT / "data" / "synthetic_orders.csv")
+        summary = reconciliation_summary(scenarios[0], scenarios[-1])
+        self.assertEqual(summary["total_delta"], Decimal("14196.65"))
+        self.assertEqual(summary["explained_delta"], Decimal("14196.65"))
+        self.assertEqual(summary["rounding_gap"], Decimal("0.00"))
 
 
 if __name__ == "__main__":

@@ -42,6 +42,11 @@ The variance bridge compares the first and last scenario in the input file. It
 decomposes total cost movement into volume, distance, pick labor, packaging, and
 rate effects so a reviewer can see which driver mattered most.
 
+The command-line report now prints a `reconciliation_check` after the bridge.
+That section compares total cost movement to the sum of modeled driver effects
+and reports any rounding gap, making the proof auditable from the CLI output
+instead of requiring a spreadsheet reconstruction.
+
 ## Scenario Sensitivity Proof
 
 The command-line report now prints a deterministic `sensitivity_from_first_scenario`

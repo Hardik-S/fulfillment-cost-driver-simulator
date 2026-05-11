@@ -100,6 +100,18 @@ def variance_bridge(start: Scenario, end: Scenario) -> dict[str, Decimal]:
     return bridge
 
 
+def reconciliation_summary(start: Scenario, end: Scenario) -> dict[str, Decimal]:
+    """Tie the driver bridge back to the observed first-to-last cost movement."""
+    bridge = variance_bridge(start, end)
+    total_delta = calculate_cost(end).total_cost - calculate_cost(start).total_cost
+    explained_delta = sum(bridge.values(), Decimal("0.00"))
+    return {
+        "total_delta": money(total_delta),
+        "explained_delta": money(explained_delta),
+        "rounding_gap": money(total_delta - explained_delta),
+    }
+
+
 def _scenario_with(scenario: Scenario, **updates: Decimal | int) -> Scenario:
     return Scenario(
         name=f"{scenario.name}_sensitivity",
@@ -170,6 +182,9 @@ def main(argv: list[str]) -> int:
         bridge = variance_bridge(scenarios[0], scenarios[-1])
         print("\nvariance_bridge_from_first_to_last")
         for label, value in bridge.items():
+            print(f"{label},{value}")
+        print("\nreconciliation_check")
+        for label, value in reconciliation_summary(scenarios[0], scenarios[-1]).items():
             print(f"{label},{value}")
     if scenarios:
         print("\nsensitivity_from_first_scenario")

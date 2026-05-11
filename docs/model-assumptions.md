@@ -30,3 +30,11 @@ that private employer data exists in the repo.
 
 This is not a warehouse optimizer. It is a compact variance model that explains
 directional cost drivers and gives a reviewer something deterministic to run.
+
+## Reconciliation Check
+
+The CLI prints `reconciliation_check` after the variance bridge. This is a guard
+against attractive but incomplete variance storytelling: the reported
+`explained_delta` must equal the first-to-last `total_delta`, with any
+`rounding_gap` shown explicitly. If a future driver is added, the test suite
+should fail until the bridge and reconciliation output are updated together.
